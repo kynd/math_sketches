@@ -1,0 +1,186 @@
+---
+title: Color Fields
+prose: false
+---
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+<section class="demo-section" id="blaschke-product">
+<div class="demo-header">
+<h2>Blaschke Product</h2>
+<a href={`${base}/demos/blaschke-product/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/blaschke-product/index.html?embedded`} title="Blaschke Product" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>Six zeros orbit inside the unit disk in two counter-rotating groups. Hue encodes the argument of their Blaschke product; brightness marks log-spaced magnitude bands — each ring a doubling. A domain coloring of an analytic function that maps the disk to itself.</p>
+<details>
+<summary>Read more</summary>
+<p>A Blaschke product is an analytic function on the unit disk built from factors of the form (z − a)/(1 − ā·z), each a Möbius automorphism of the disk sending a to zero. Multiplying six such factors gives a degree-6 rational function whose zeros trace the six orbital positions.</p>
+<p>Domain coloring assigns a color to every point based on the function's value there. Hue encodes the argument (the angle of the output as a complex number); brightness comes from log-spaced magnitude bands that make zeros and poles visually distinct. The log spacing creates the concentric rings — each ring represents a doubling of the magnitude, so the pattern compresses self-similarly near zeros and poles.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="complex-biomorphs">
+<div class="demo-header">
+<h2>Complex Biomorphs</h2>
+<a href={`${base}/demos/complex-biomorphs/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/complex-biomorphs/index.html?embedded`} title="Complex Biomorphs" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>Iterating z → sin(z) + c six times in the complex plane. The complex sine explodes exponentially along the imaginary axis, stretching the result into vertical tendrils. The parameter c orbits slowly, warping the pattern over time.</p>
+<details>
+<summary>Read more</summary>
+<p>The complex sine sin(z) for z = x + iy equals sin(x)cosh(y) + i·cos(x)sinh(y). Along the real axis it behaves like the familiar real sine; along the imaginary axis, it grows exponentially via cosh and sinh. Iterating z → sin(z) + c causes points near the imaginary axis to explode outward, while points near the real axis cycle near a finite attractor — the boundary between these behaviors creates the elongated, tendril-like forms that Michael Barnsley called "biomorphs" for their resemblance to microscopic organisms.</p>
+<p>Coloring is applied after six iterations: the final complex value z is domain-colored by its argument and log-magnitude. The slowly orbiting c parameter moves the attractor, continuously reshaping which regions escape and which converge.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="newton-fractal">
+<div class="demo-header">
+<h2>Newton Fractal</h2>
+<a href={`${base}/demos/newton-fractal/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/newton-fractal/index.html?embedded`} title="Newton Fractal" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>Five Newton's-method steps toward the roots of z⁵ = 1. Each point is colored by which of the five roots attracts it. At the boundaries between basins, convergence slows and the fractal structure emerges.</p>
+<details>
+<summary>Read more</summary>
+<p>Newton's method applied to f(z) = z⁵ − 1 in the complex plane: from any starting point z, repeatedly apply z ← z − f(z)/f′(z) = z − (z⁵−1)/(5z⁴). The five roots of unity are equally spaced on the unit circle, each with a basin of attraction — the set of starting points that converge toward it.</p>
+<p>The basins are separated by a fractal boundary, a Julia set. A remarkable theorem (Fatou, 1919) shows that wherever two basin boundaries meet, the third basin is also present nearby — the boundaries are never bipartite. Lightness encodes convergence speed: brighter means the iterate reached its root in fewer steps. Far from any root, convergence is slow, and the rich boundary detail emerges from the competition between the five attractors.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="lp-metric">
+<div class="demo-header">
+<h2>Lᵖ Metric</h2>
+<a href={`${base}/demos/lp-metric/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/lp-metric/index.html?embedded`} title="Lp Metric" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>The "unit circle" under an Lᵖ norm is a diamond at p=1, a circle at p=2, and a square at p→∞. Here p varies across space and time, creating a living metric field where the geometry is different at every point.</p>
+<details>
+<summary>Read more</summary>
+<p>The Lᵖ norm of a 2D vector (x, y) is (|x|ᵖ + |y|ᵖ)^(1/p). At p = 1 this is the taxicab distance, giving a diamond-shaped unit ball; at p = 2 it is the familiar Euclidean distance; as p → ∞ it becomes the Chebyshev distance, giving a square. The parameter p interpolates continuously and smoothly between these geometries — the superellipse (Lamé curve) is the unit ball for a given p.</p>
+<p>Here p is not constant but varies as a function of both position and time: p = 2 + 1.4·sin(1.3x + 0.22t)·sin(1.1y + 0.17t). This creates a spatially-varying metric — the notion of "distance" differs at every point — and the isocontours of that distance are colored by the full-gamut L*C*h° hue of the direction, revealing the deformation of the metric field as it breathes.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="sevenfold-interference">
+<div class="demo-header">
+<h2>Sevenfold Interference</h2>
+<a href={`${base}/demos/sevenfold-interference/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/sevenfold-interference/index.html?embedded`} title="Sevenfold Interference" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>Seven plane waves at equal angular spacing. The sum has perfect sevenfold symmetry locally — but never repeats globally. Sevenfold rotational symmetry is forbidden in periodic crystals, making this a quasiperiodic pattern.</p>
+<details>
+<summary>Read more</summary>
+<p>The pattern is Σ cos(5(x·cos(2πk/7) + y·sin(2πk/7)) + k·0.7 + 0.25t) for k = 0…6. Each term is a cosine wave traveling in one of seven equally-spaced directions; the interference sum inherits their symmetry.</p>
+<p>The crystallographic restriction theorem states that a periodic tiling of the plane can only have 2-, 3-, 4-, or 6-fold rotational symmetry — five- and seven-fold are forbidden. The sum here is organized but cannot tile the plane with a repeating unit cell. It is quasiperiodic: locally patterned, globally non-repeating — the same property that makes Penrose tilings and quasicrystals possible. The slow phase drift (t·0.25) uniformly advances all seven waves together, translating the pattern without distorting it.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="chladni-figures">
+<div class="demo-header">
+<h2>Chladni Figures</h2>
+<a href={`${base}/demos/chladni-figures/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/chladni-figures/index.html?embedded`} title="Chladni Figures" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>The standing wave patterns that form when sand settles on a vibrating plate. Two square-plate eigenfunctions are combined as a complex pair and domain-colored — the zeros sweep through a family of nodal structures as the phase rotates.</p>
+<details>
+<summary>Read more</summary>
+<p>Ernst Chladni (1756–1827) scattered sand on metal plates, bowed them at the edge with a violin bow, and watched the sand collect at nodal lines — points of zero displacement where the plate doesn't move. The patterns that emerged are now called Chladni figures. The eigenfunctions of the square plate are sin(mπx)·sin(nπy) for integer pairs (m, n).</p>
+<p>Here two eigenfunction pairs — (3,5)−(5,3) and (4,7)−(7,4) — are combined as the real and imaginary parts of a complex function, then domain-colored. As the phase angle φ(t) rotates over time, the combination sweeps through a continuous family of nodal patterns: the bright regions represent high amplitude, the dark boundaries the nodal lines themselves. The color encodes the complex argument at each point, revealing the phase relationship between the two vibrational modes.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="log-spiral-field">
+<div class="demo-header">
+<h2>Log-Spiral Field</h2>
+<a href={`${base}/demos/log-spiral-field/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/log-spiral-field/index.html?embedded`} title="Log-Spiral Field" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>Complex log w = ln(z) maps circles to horizontal lines and radial rays to verticals. Applying sin and cos to w at slightly different frequencies then curls the plane into log-spaced spiral bands. The winding ratio drifts slowly over time.</p>
+<details>
+<summary>Read more</summary>
+<p>The complex logarithm ln(z) = ln|z| + i·arg(z) "unwraps" the punctured complex plane: concentric circles of radius r become horizontal lines at height ln(r); radial rays at angle θ become vertical lines at x = θ. This is a conformal map — it preserves angles locally — and is the inverse of the complex exponential.</p>
+<p>Evaluating sin(a·ln|z| + b·arg(z) + t·0.2) and cos(b·ln|z| − a·arg(z) + t·0.15) with slowly drifting coefficients a and b, then domain-coloring the result, maps the logarithmic coordinate grid back into spiral bands. The winding ratio a/b controls how tightly the spirals twist; as it shifts, the spirals breathe between tightly wound and open configurations. Near the origin, where the logarithm diverges, the spirals compress to infinite density.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="lyapunov-landscape">
+<div class="demo-header">
+<h2>Lyapunov Landscape</h2>
+<a href={`${base}/demos/lyapunov-landscape/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/lyapunov-landscape/index.html?embedded`} title="Lyapunov Landscape" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>Each pixel encodes whether a logistic map driven by two alternating growth rates is chaotic or stable. Warm colors mark positive Lyapunov exponents (chaos); cool marks negative (stability). A map of chaos itself.</p>
+<details>
+<summary>Read more</summary>
+<p>The logistic map xₙ₊₁ = r·xₙ·(1−xₙ) transitions from stable fixed points through period doublings into chaos as the growth rate r increases past ≈3.57. The Lyapunov exponent λ = (1/N)·Σ ln|r·(1−2xₙ)| measures sensitivity to initial conditions: λ &lt; 0 means nearby orbits contract (stability); λ &gt; 0 means they diverge exponentially (chaos).</p>
+<p>The Lyapunov fractal (Markus and Hess, 1991) drives the map using two alternating rates rₓ and rᵧ, selecting between them by a fixed symbol sequence — here AABAB. Each pixel (rₓ, rᵧ) encodes a different system; computing λ by running the map for 30 steps reveals a landscape of chaotic and stable domains. The boundary between them has fractal structure: a chaotic map of chaos itself. The image is static — time doesn't enter the computation — so the rendered image never changes.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="jacobi-torus">
+<div class="demo-header">
+<h2>Jacobi Torus</h2>
+<a href={`${base}/demos/jacobi-torus/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/jacobi-torus/index.html?embedded`} title="Jacobi Torus" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>sin(x + α·sin y)·cos(y + β·cos x) approximates a doubly-periodic elliptic function on a torus. As α and β drift, the pattern deforms between geometrically distinct torus configurations.</p>
+<details>
+<summary>Read more</summary>
+<p>The Jacobi elliptic functions sn, cn, and dn are the doubly-periodic analogs of sin and cos. While sin has a single period 2π along the real axis, sn has two independent periods in the complex plane — one real, one imaginary — making it periodic on a torus rather than a circle.</p>
+<p>The approximation here, sin(x + α·sin y)·cos(y + β·cos x), uses nested trig to mimic this double periodicity. It reproduces the visual character of elliptic functions when α and β are chosen near the right range, without requiring the full elliptic integral machinery. The result and imaginary part are domain-colored, revealing the pair of complex period vectors as a flowing doubly-periodic color pattern. As α and β drift slowly over time, they trace a path through the moduli space of tori — each position corresponds to a different conformal equivalence class of torus geometry.</p>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="fresnel-rings">
+<div class="demo-header">
+<h2>Fresnel Rings</h2>
+<a href={`${base}/demos/fresnel-rings/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/fresnel-rings/index.html?embedded`} title="Fresnel Rings" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>The phase pattern of a wavefront radiating from a point: phase advances as πkr². Rings tighten quadratically with distance. Angular modulation breaks the circular symmetry, making the wavefront breathe and spiral.</p>
+<details>
+<summary>Read more</summary>
+<p>A spherical wave radiating from a point source has phase e^(ikr²) in the paraxial (small-angle) approximation, where r is the radial distance and k is the wave number. The phase advances quadratically, so rings of equal phase tighten as you move outward — this is the Fresnel zone structure. Zone plates exploit this: alternately blocking even and odd Fresnel zones focuses light without any lens, purely through interference.</p>
+<p>Here the angular modulation 1.5·sin(3·arg(z) + 0.2t) breaks the circular symmetry, making the wavefront azimuthally non-uniform — like a wave from a source with threefold angular variation. The hue follows the instantaneous phase H = mod(φ, 2π); lightness is modulated by a secondary phase cos(φ·√2) with an irrational frequency, so no two rings are exactly alike. The slowly advancing t creates the appearance of outward propagation.</p>
+</details>
+</div>
+</section>

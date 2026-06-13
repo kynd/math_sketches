@@ -16,6 +16,6 @@ const { page } = Astro.props;
 const { Content } = await page.render();
 ---
 
-<PageLayout title={page.data.title} slug={page.slug} isProse={true}>
+<PageLayout title={page.data.title} slug={page.slug} isProse={page.data.prose !== false}>
   <Content />
 </PageLayout>

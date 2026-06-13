@@ -4,6 +4,7 @@ const pages = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
+    prose: z.boolean().optional(),
   }),
 });
 

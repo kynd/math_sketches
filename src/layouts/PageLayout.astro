@@ -17,8 +17,9 @@ interface NavItem {
 const { title, slug, isProse = false } = Astro.props;
 
 const navItems: NavItem[] = [
-  { label: 'Math Sketches', href: `${base}/`,            slug: '' },
-  { label: 'Placeholder',   href: `${base}/placeholder`, slug: 'placeholder' },
+  { label: 'Math Sketches', href: `${base}/`,             slug: '' },
+  { label: 'Color Fields',  href: `${base}/color-fields`, slug: 'color-fields' },
+  { label: 'Placeholder',   href: `${base}/placeholder`,  slug: 'placeholder' },
 ];
 ---
 
