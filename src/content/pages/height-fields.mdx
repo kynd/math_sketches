@@ -1,0 +1,191 @@
+---
+title: Height Fields
+prose: false
+---
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+<section class="demo-section" id="height-fields" style="width:100%">
+<div class="demo-header">
+<h2>All 20 functions rendered as 3D surfaces</h2>
+<a href={`${base}/demos/height-fields/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed" style="width:960px;height:960px">
+<iframe src={`${base}/demos/height-fields/index.html?embedded`} title="Height Fields" scrolling="no" allow="autoplay" style="width:960px;height:960px;border:none;display:block"></iframe>
+</div>
+<div class="prose">
+<p>Each fill function from the Color Fields page is mapped to surface height via ray marching: z = scalar(x,y,t) * 0.26. Toggle between rim-light mode (back-lit silhouette with SSS glow) and color mode (OKLCH normal-map coloring). Use the dropdown to switch between all 20 functions.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Height mapping.</strong>
+<p>Each of the 20 fill functions produces a scalar value at every point in the plane. This demo maps that scalar to a z-displacement: the surface is the graph z = f(x, y, t). Ray marching finds where the ray from the camera first crosses below z = f(x, y, t), yielding the intersection point and its surface normal via finite differences.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Rim light mode.</strong>
+<p>The rim-light rendering accumulates two terms. The first is a Fresnel-like rim: pow(1 − N·V, 3), which is bright where the surface faces away from the viewer — the silhouette edges glow. The second is a subsurface-scattering approximation: pow(max(0, rd · N), 3.5), which lights thin geometry from behind, simulating light bleeding through the surface. Together they give a back-lit, volumetric look without any explicit light sources.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mode.</strong>
+<p>Surface normals are mapped spherically to OKLCH: the azimuthal angle (rotation around the vertical axis) becomes hue, and the vertical component of the normal (nor.z) maps linearly to lightness — flat surfaces are brighter, grazing edges are darker. Chroma is always set to the maximum in-gamut value for that (L, H) pair, queried from a pre-computed 512×256 LUT. This makes every visible curvature and slope distinguishable by color without any light-source dependency.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping detail.</strong>
+<p>The surface normal nor at each ray-march hit gives three numbers. Hue H = atan(nor.x, nor.z) — the azimuthal angle of the normal around the vertical axis — so a surface tilting north, east, south, or west each gets a distinct hue; a surface tilting northeast gets the hue between those two. Lightness L = 0.20 + 0.55·nor.z: a perfectly flat horizontal surface (nor.z=1) reaches L=0.75 (bright), while a vertical wall at the silhouette (nor.z≈0) falls to L=0.20 (dark). Chroma is always the binary-search maximum for that (L, H) pair from the LUT, saturating every orientation to the full in-gamut limit. The result is purely shape-dependent: two surfaces with identical slope and orientation are always the same color, regardless of which of the 20 functions produced them or what the absolute height is.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Performance note.</strong>
+<p>The most expensive modes (Newton, Mandelbrot, Julia, Burning Ship) run a fractal iteration inside the ray march loop. These use 80 fractal iterations per ray step instead of the 128 used in the 2D demos. The simpler modes (wave interference, Chladni, Penrose) are much faster. Antialiasing is disabled in this demo to keep the frame rate workable — the 3D structure provides natural visual smoothing.</p>
+</div>
+
+<div class="shape-desc">
+<strong>1. Blaschke Product.</strong>
+<p><code>w = prod(k=0..5, (z - a_k) / (1 - conj(a_k)*z))</code> — 6 Möbius transforms composed as one. Poles orbit the unit disk in two trios, 3 CW and 3 CCW. Every point on the disk maps back to the disk. A conformal automorphism in motion.</p>
+</div>
+
+<div class="shape-desc">
+<strong>2. Complex Biomorphs.</strong>
+<p><code>z = sin(z) + c</code> iterated from each pixel. Points where |z| stays bounded form the body; escape speed colors the fringe. Complex sine maps the plane onto infinite tongues instead of the Mandelbrot cardioid.</p>
+</div>
+
+<div class="shape-desc">
+<strong>3. Newton Fractal.</strong>
+<p>Newton's method on <code>z**4 - 1 = 0</code>, four roots at ±1 and ±i. Each pixel is a starting guess; which root it converges to determines the color. The basin boundaries are a fractal of infinite complexity.</p>
+</div>
+
+<div class="shape-desc">
+<strong>4. Lp Metric.</strong>
+<p>Distance <code>(|x|**p + |y|**p)**(1/p)</code> for p oscillating between 0.5 and 3.5. p=1 is a diamond, p=2 is a circle, p→∞ is a square. The surface continuously morphs through every norm in between.</p>
+</div>
+
+<div class="shape-desc">
+<strong>5. Sevenfold Interference.</strong>
+<p><code>sum(k=0..6, cos(dot(dir(k), p*3.5) + t*0.07))</code> — 7 plane waves at 360/7° apart. Sixfold and fivefold symmetry can tile the plane; sevenfold can't. The pattern has perfect local order and no global repeat.</p>
+</div>
+
+<div class="shape-desc">
+<strong>6. Chladni Figures.</strong>
+<p><code>cos(m*x)*cos(n*y) - cos(n*x)*cos(m*y)</code> where m, n step slowly between integers. Zero set = nodal lines of a vibrating square plate. Sand shaken on the plate would collect exactly here.</p>
+</div>
+
+<div class="shape-desc">
+<strong>7. Log-Spiral Field.</strong>
+<p><code>height = tanh(Re(log(z)**2) * 0.15)</code>. Squaring the complex log maps radius and angle into a pair of spiral coordinates. The surface has 180° symmetry and infinite self-similar coiling at the origin.</p>
+</div>
+
+<div class="shape-desc">
+<strong>8. Lyapunov Landscape.</strong>
+<p>Lyapunov exponent λ of <code>x → r*x*(1-x)</code>, alternating r between rx and ry mapped to each axis. λ&gt;0 = chaos (bright); λ&lt;0 = stable cycle (dark). The frontier between them is a fractal coastline.</p>
+</div>
+
+<div class="shape-desc">
+<strong>9. Jacobi Torus.</strong>
+<p><code>sin(x + alpha*sin(y)) * cos(y + beta*cos(x))</code> where alpha and beta oscillate slowly. A coupled-oscillator field sweeping through resonances of a torus as coupling strength changes.</p>
+</div>
+
+<div class="shape-desc">
+<strong>10. Fresnel Rings.</strong>
+<p>Phase <code>phi = PI * r**2 * k + t + 1.5*sin(3*theta)</code>, height = <code>cos(phi*sqrt(2))</code>. A Fresnel zone plate with threefold azimuthal ripple. Rings contract inward exactly as in a real converging lens.</p>
+</div>
+
+<div class="shape-desc">
+<strong>11. Mandelbrot Orbit Trap.</strong>
+<p><code>z → z**2 + c</code>, colored by <code>min(|Im(z)|)</code> across the orbit rather than escape time. Inside the set the orbit never escapes — the trap distance reveals structure invisible to classic Mandelbrot coloring.</p>
+</div>
+
+<div class="shape-desc">
+<strong>12. Julia Dynamics.</strong>
+<p><code>z → z**2 + c</code> where <code>c = 0.7885 * exp(i*t*0.1)</code>. As c slowly orbits, the Julia set morphs through connected, dendrite, and Cantor-dust phases in one continuous loop.</p>
+</div>
+
+<div class="shape-desc">
+<strong>13. Penrose Quasicrystal.</strong>
+<p><code>sum(k=0..4, cos(dot(dir(k*72deg), p*5.5) + k*2*PI/5))</code> — 5 cosine waves at 72° intervals. Quasiperiodic: perfect fivefold order, no translational repeat unit. An impossible tile, rendered continuously.</p>
+</div>
+
+<div class="shape-desc">
+<strong>14. Rational Flow.</strong>
+<p><code>w = z**2 / (z**3 - exp(i*t*0.08))</code>. A rational map with a cubic pole rotating slowly. Three singularities orbit in 120° formation, and the surface responds with a persistent trifoliate geometry.</p>
+</div>
+
+<div class="shape-desc">
+<strong>15. Orbit Trap.</strong>
+<p>Julia iteration <code>z → z**2 + c</code>, <code>c = -0.4 + 0.35*cos(t) + i*0.6*sin(t)</code>. Height = <code>exp(-min_orbit_dist_to_unit_circle * 5)</code>. Orbits that graze |z|=1 glow brightest.</p>
+</div>
+
+<div class="shape-desc">
+<strong>16. Wave Sources.</strong>
+<p>7 sources orbiting at r=0.55, source k emitting at frequency k+1: <code>sum(k, cos(dist_k*5 - t*(k+1)) / (1 + dist_k**2))</code>. Constructive interference builds a rotating braid of standing waves.</p>
+</div>
+
+<div class="shape-desc">
+<strong>17. Voronoi Tiling.</strong>
+<p>12 sites on two rings rotating in opposite directions. Height = <code>1 - exp(-(d1 - d0)*6)</code> where d0, d1 are the two closest site distances. Ridgelines trace the live Voronoi diagram.</p>
+</div>
+
+<div class="shape-desc">
+<strong>18. Burning Ship.</strong>
+<p>Like Mandelbrot but <code>z = (abs(Re(z)) + i*abs(Im(z)))**2 + c</code>. The abs() fold mirrors the attractor, scorching the familiar cardioid into a ship silhouette with fiery trailing masts.</p>
+</div>
+
+<div class="shape-desc">
+<strong>19. Turing Spots.</strong>
+<p><code>activator = sum(6 short-wave cosines)</code>, <code>inhibitor = sum(4 long-wave cosines)</code>. Where <code>activator - 0.75*inhibitor &gt; 0</code>, spots form. Turing reaction-diffusion approximated with Fourier modes instead of PDEs.</p>
+</div>
+
+<div class="shape-desc">
+<strong>20. Weierstrass Lattice.</strong>
+<p><code>p(z) = sum(omega, 1/(z - omega)**2)</code> over a slowly shearing lattice. The Weierstrass ℘-function — the simplest doubly-periodic meromorphic function and the algebraic building block of elliptic curves.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="jacobi-donuts" style="width:100%">
+<div class="demo-header">
+<h2>Jacobi Donuts</h2>
+<a href={`${base}/demos/jacobi-donuts/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed" style="width:960px;height:960px">
+<iframe src={`${base}/demos/jacobi-donuts/index.html?embedded`} title="Jacobi Donuts" scrolling="no" allow="autoplay" style="width:960px;height:960px;border:none;display:block"></iframe>
+</div>
+<div class="prose">
+<p>An iterated torus map rendered as a height field. The map is {"\\( x_{n+1} = \\sin(x_n + \\alpha\\,\\sin(y_n)),\\ y_{n+1} = \\cos(y_n + \\beta\\,\\cos(x_n)) \\)"}, applied one or more times; the surface height is {"\\( x_n y_n \\times 0.26 \\)"}. The two coupling strengths {"\\(\\alpha\\)"} and {"\\(\\beta\\)"} control how much each oscillator drives the other. Small values give smooth sinusoidal ridges; large values push into a fully nonlinear regime where the orbits lock onto limit cycles and the surface develops sharp, donut-shaped creases. Auto mode slowly interpolates between five presets while modulating {"\\(\\alpha\\)"} and {"\\(\\beta\\)"} with a slow sine oscillation, producing a continuous morphing landscape.</p>
+
+<details>
+<summary>Function index</summary>
+<div class="shape-desc">
+<strong>Jacobi torus map.</strong>
+<p>The iterated map {"\\( (x, y) \\mapsto (\\sin(x + \\alpha\\sin y),\\; \\cos(y + \\beta\\cos x)) \\)"} is a coupled oscillator system on the torus {"\\( [-1,1]^2 \\)"}. For small {"\\(\\alpha, \\beta\\)"} it reduces to a pair of uncoupled sinusoids; as coupling grows the fixed points of the system undergo period-doubling and the phase portrait develops heteroclinic tangles — the surface analogue of the transition to chaos in area-preserving maps.</p>
+</div>
+<div class="shape-desc">
+<strong>Nesting.</strong>
+<p>Applying the map twice (nesting=2) composes the nonlinearity with itself. The frequency content roughly doubles and new spatial frequencies appear wherever the trigonometric argument saturates, creating a finer ridge structure atop the coarser one from a single application.</p>
+</div>
+<div class="shape-desc">
+<strong>Presets.</strong>
+<p>The five named presets sample qualitatively different regimes: Ripple ({"\\(\\alpha=\\beta=1\\)"}) is the near-linear case with smooth torus geometry; Dense doubles the spatial frequency; Stretched breaks the {"\\(\\alpha=\\beta\\)"} symmetry so the ridges align preferentially along one axis; Double applies the map twice for compound structure; Coupled pushes {"\\(\\alpha=\\beta=7\\)"} into the strongly nonlinear regime where sharp donut creases dominate. Auto mode interpolates between these continuously.</p>
+</div>
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="wave-transition" style="width:100%">
+<div class="demo-header">
+<h2>Wave Sources: 2D → 3D</h2>
+<a href={`${base}/demos/wave-transition/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed" style="width:960px;height:960px">
+<iframe src={`${base}/demos/wave-transition/index.html?embedded`} title="Wave Sources 2D to 3D" scrolling="no" allow="autoplay" style="width:960px;height:960px;border:none;display:block"></iframe>
+</div>
+<div class="prose">
+<p>Press play. One rendering pass throughout — a ray-marched height field clipped to a narrow horizontal strip. The camera starts nearly side-on, so the thin strip looks exactly like a 2D sine wave: a single plane wave source fades in first, then six point sources add in rapidly, building the interference pattern in the 1D cross-section. At t=1s the strip begins to widen and the camera tilts upward together, revealing the full 3D surface by t=3s. Coloring matches height-fields "Color" mode: the azimuthal angle of the surface normal maps to OKLCH hue, nor.z maps to lightness, maximum in-gamut chroma throughout.</p>
+</div>
+</section>

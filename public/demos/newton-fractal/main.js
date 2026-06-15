@@ -25,7 +25,30 @@ async function init() {
     iResolution: { value: new THREE.Vector2(W, H) },
     iTime:       { value: 0 },
     u_ssaa:      { value: 1 },
+    u_iters:     { value: 1 },
   };
+
+  const MAX_ITERS = 32;
+  let iterTimerId = null;
+
+  function startIterTimer() {
+    if (iterTimerId !== null || uniforms.u_iters.value >= MAX_ITERS) return;
+    iterTimerId = setInterval(() => {
+      if (uniforms.u_iters.value < MAX_ITERS) {
+        uniforms.u_iters.value += 1;
+      } else {
+        clearInterval(iterTimerId);
+        iterTimerId = null;
+      }
+    }, 500);
+  }
+
+  function stopIterTimer() {
+    if (iterTimerId !== null) {
+      clearInterval(iterTimerId);
+      iterTimerId = null;
+    }
+  }
 
   scene.add(new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
@@ -33,25 +56,35 @@ async function init() {
   ));
 
   const playBtn = document.getElementById('play-btn');
-  let isPlaying = true;
-  let startTs   = performance.now();
+  let isPlaying = false;
+  let startTs   = null;
   let pausedAt  = 0;
+  let rafId     = null;
 
   function updatePlayBtn() {
     playBtn.innerHTML = isPlaying ? PAUSE_ICON : PLAY_ICON;
     playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
   }
-  updatePlayBtn();
+
+  function play() {
+    startTs = performance.now();
+    isPlaying = true;
+    updatePlayBtn();
+    startIterTimer();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function pause() {
+    pausedAt += (performance.now() - startTs) * 0.001;
+    isPlaying = false;
+    cancelAnimationFrame(rafId);
+    rafId = null;
+    stopIterTimer();
+    updatePlayBtn();
+  }
 
   playBtn.addEventListener('click', () => {
-    if (isPlaying) {
-      pausedAt += (performance.now() - startTs) * 0.001;
-      isPlaying = false;
-    } else {
-      startTs = performance.now();
-      isPlaying = true;
-    }
-    updatePlayBtn();
+    if (isPlaying) pause(); else play();
   });
 
   const aaBtn = document.getElementById('aa-btn');
@@ -59,6 +92,17 @@ async function init() {
     const on = aaBtn.classList.toggle('active');
     uniforms.u_ssaa.value = on ? 1 : 0;
     aaBtn.setAttribute('aria-label', on ? 'Antialiasing on' : 'Antialiasing off');
+    if (!isPlaying) renderer.render(scene, cam);
+  });
+
+  const resetBtn = document.getElementById('reset-btn');
+  resetBtn.addEventListener('click', () => {
+    if (isPlaying) pause();
+    stopIterTimer();
+    pausedAt = 0;
+    uniforms.iTime.value = 0;
+    uniforms.u_iters.value = 1;
+    renderer.render(scene, cam);
   });
 
   const recBtn = document.getElementById('rec-btn');
@@ -71,42 +115,43 @@ async function init() {
     recBtn.setAttribute('aria-label', 'Recording…');
 
     const wasPlaying = isPlaying;
-    pausedAt  = 0;
-    startTs   = performance.now();
-    isPlaying = true;
-    updatePlayBtn();
+    if (isPlaying) pause();
+    pausedAt = 0;
+    play();
 
+    const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=h264') ? 'video/mp4;codecs=h264'
+                   : MediaRecorder.isTypeSupported('video/mp4')              ? 'video/mp4'
+                   : 'video/webm;codecs=vp9';
+    const ext      = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
     const stream   = renderer.domElement.captureStream(60);
-    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 25000000 });
     const chunks   = [];
     recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
     recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: 'video/webm' });
+      const blob = new Blob(chunks, { type: mimeType.split(';')[0] });
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement('a');
       a.href     = url;
-      a.download = `sketch-${Date.now()}.webm`;
+      a.download = `sketch-${Date.now()}.${ext}`;
       a.click();
       URL.revokeObjectURL(url);
       isRecording = false;
       recBtn.classList.remove('recording');
       recBtn.setAttribute('aria-label', 'Export video');
-      if (!wasPlaying) {
-        pausedAt += (performance.now() - startTs) * 0.001;
-        isPlaying = false;
-        updatePlayBtn();
-      }
+      if (!wasPlaying) pause();
     };
     recorder.start();
     setTimeout(() => recorder.stop(), REC_DURATION * 1000);
   });
 
   function frame(ms) {
-    requestAnimationFrame(frame);
-    if (isPlaying) uniforms.iTime.value = pausedAt + (ms - startTs) * 0.001;
+    uniforms.iTime.value = pausedAt + (ms - startTs) * 0.001;
     renderer.render(scene, cam);
+    rafId = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+
+  renderer.render(scene, cam);
+  updatePlayBtn();
 }
 
 init();

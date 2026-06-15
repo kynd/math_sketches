@@ -1,0 +1,346 @@
+---
+title: Color Fields II
+prose: false
+---
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+<section class="demo-section" id="mandelbrot-orbit">
+<div class="demo-header">
+<h2>Mandelbrot Orbit Trap</h2>
+<a href={`${base}/demos/mandelbrot-orbit/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/mandelbrot-orbit/index.html?embedded`} title="Mandelbrot Orbit Trap" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>z = z**2 + c; trap = min(trap, abs(Im(z))); H = arg(z) at closest approach to real axis; L = 0.12 + 0.62*exp(-trap*5); color = oklch(L, C, H). Interior stays dark; exterior glows by how near the orbit passed.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>The Mandelbrot iteration.</strong>
+<p>The Mandelbrot set is defined by iterating z → z² + c starting from z = 0. Points where the orbit stays bounded forever belong to the set; all others escape to infinity. Here the canvas coordinate becomes c, so each pixel encodes one entire orbit family.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Orbit trapping.</strong>
+<p>Rather than coloring by iteration count alone, the shader tracks the minimum distance from each orbit point to the real axis. When an orbit wanders close to the real axis it triggers a bright glow; the hue comes from the argument of z at the moment of closest approach, linking position and color in a way that reveals fine structure inside the exterior.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>In the exterior, glow = exp(−minTrap·5) measures proximity to the real axis (1 when the orbit grazes it, 0 when far away). Lightness L = 0.12 + 0.62·glow — a near-dark baseline lit up by closeness to the axis. Hue H = mod(trapAngle + iter·0.07 + t·0.04, 2π) blends the angle-at-closest-approach with the smooth escape count, so both trap geometry and iteration depth shape the color. In the interior (bounded orbits), the shader applies a separate formula: L = 0.08 + 0.12·clamp(minTrap·4, 0, 1) with zero chroma — a faint grey that faintly echoes how near the orbit came to the real axis, but stays near-black throughout.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Smooth escape count.</strong>
+<p>The raw iteration count jumps in integer steps, producing harsh bands. Subtracting log₂(log₂(|z|²)/2) at the bailout point produces a continuous value — the normalized iteration count. This gives smooth gradient transitions between bands without any interpolation pass, and it is this fractional iter that drives the hue shift in the color formula.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="julia-dynamics">
+<div class="demo-header">
+<h2>Julia Dynamics</h2>
+<a href={`${base}/demos/julia-dynamics/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/julia-dynamics/index.html?embedded`} title="Julia Dynamics" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>c = 0.7885 * exp(i*t); z = z**2 + c; color = oklch from smooth escape count i - log2(log2(|z|**2)/2). As c traces a circle near the Mandelbrot boundary, the Julia set breathes between fat dendrites and thin Cantor dust.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Julia vs Mandelbrot.</strong>
+<p>For a fixed c, the Julia set J_c is the boundary between orbits that escape and those that stay bounded — but now the variable is z₀ (the starting point), not c. Every point in the plane becomes a different initial condition for the same map. The Mandelbrot set is essentially the map from c values to Julia sets: c inside the Mandelbrot set gives a connected J_c; c outside gives a totally disconnected Cantor dust.</p>
+</div>
+
+<div class="shape-desc">
+<strong>The parameter path.</strong>
+<p>The radius 0.7885 was chosen so that c stays very close to the boundary of the Mandelbrot set at all times. Near the boundary the Julia set is maximally intricate — it transitions between the large connected lobes and the scattered dust characteristic of the exterior. Moving c in a circle generates a continuous film of topological change.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Interior points (orbits still bounded after 128 steps) receive L=0.06 with zero chroma — near-black. Exterior points are colored by their smooth escape count iter. Hue H = mod(iter·0.14 + t·0.035, 2π) cycles once per ≈45 iterations. Lightness L = 0.45 + 0.28·sin(iter·0.38) oscillates at a different frequency (one cycle per ≈16.5 iterations), so hue and lightness drift in and out of phase — neither a uniform gradient nor a repeating cycle, but a beat pattern that produces the characteristic iridescent shimmer. Chroma is always the maximum gamut-safe value for each (L, H) pair, fully saturating every color band. The two incommensurate frequencies (0.14 for H, 0.38 for L) are the sole source of the visual variety; the fractal geometry determines where each iteration count lands.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="penrose-quasicrystal">
+<div class="demo-header">
+<h2>Penrose Quasicrystal</h2>
+<a href={`${base}/demos/penrose-quasicrystal/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/penrose-quasicrystal/index.html?embedded`} title="Penrose Quasicrystal" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>s = sum(k=0..4, cos(dot([cos(k*72°), sin(k*72°)], uv*5.5) + k*2*pi/5 + t*0.07)); H = s*pi + angle*0.4; L = 0.35 + 0.40*(s+1)/2. Five incommensurate cosines produce a pattern that never repeats.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Quasiperiodic tilings.</strong>
+<p>A Penrose tiling has perfect five-fold rotational symmetry but no translational periodicity — it never exactly repeats. One way to generate such a pattern analytically is the "cut-and-project" method, which is equivalent to summing five plane waves whose wave vectors point at 72° intervals. The result is aperiodic because 72° is an irrational multiple of 360° divided by any integer.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Diffraction analogy.</strong>
+<p>Real quasicrystals — discovered in 1984 by Dan Shechtman — produce X-ray diffraction patterns with sharp spots arranged in five-fold symmetry. The spots are sharp because the quasicrystal has long-range order, but no Bragg peaks at crystallographic positions. The pattern here is the real-space counterpart: a superposition of five density waves that models the quasicrystal's atomic arrangement.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The sum s ∈ [−1, +1] drives both channels. Lightness L = 0.35 + 0.40·(s+1)/2 is strictly linear in s: troughs (s=−1) give L=0.35 (medium-dark), peaks (s=+1) give L=0.75 (bright). Hue H = mod(s·π + angle·0.4, 2π) mixes two contributions: s·π sweeps half the color wheel as intensity varies, and angle·0.4 adds the Euclidean bearing of the point with weight 0.4, gently breaking the fivefold symmetry so adjacent petals can be distinguished by color. Two points with the same s but different positions therefore have slightly different hues — the fivefold symmetry is exact in the math but approximate in the color field, giving the petals their individual character.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="rational-flow">
+<div class="demo-header">
+<h2>Rational Flow</h2>
+<a href={`${base}/demos/rational-flow/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/rational-flow/index.html?embedded`} title="Rational Flow" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>f(z) = z**2 / (z**3 - exp(i*t)); color = domainColor(arg(f), log|f|). Zero of order 2 at origin; 3 simple poles at the cube roots of exp(i*t) that rotate continuously with t.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Poles and zeros.</strong>
+<p>A rational function is a ratio of two polynomials. Its zeros are where the numerator vanishes; its poles are where the denominator vanishes. Here the numerator is z², giving a second-order zero at the origin (the hue pattern winds twice as you circle it). The denominator z³ − e^(it) has three roots equally spaced on the unit circle, rotating uniformly as t advances.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Hue = arg(w) where w = z²/(z³ − e^(it)). A full color revolution around a zero or pole corresponds to the winding number: two full hue cycles near the degree-2 zero at the origin, one reverse cycle near each degree-1 pole. Lightness follows log|w| in octave bands (L = 0.18 + 0.70·cos(log₂|w|·π)), completing one bright–dark cycle per magnitude doubling; the rings look uniformly spaced because the formula is linear in log-scale. Chroma is always at the gamut maximum. Near each pole, |w|→∞ and the rings compress inward; near the origin, |w|→0 and the rings compress outward — the two types of singularity look mirror-symmetric in the banding pattern but have opposite hue-winding directions.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Continuous deformation.</strong>
+<p>Multiplying the denominator's constant by e^(it) continuously rotates all three poles around the unit circle in perfect lockstep. The function's topology (winding numbers, residues, degree) stays constant; only the geometry changes. This is a simple example of a holomorphic deformation — every frame is a fully valid rational function.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="orbit-trap">
+<div class="demo-header">
+<h2>Orbit Trap</h2>
+<a href={`${base}/demos/orbit-trap/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/orbit-trap/index.html?embedded`} title="Orbit Trap" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>c = 0.7885*exp(i*t); trap = min over iterates of abs(|z|-1); H = arg(z) at nearest approach; L = 0.12 + 0.62*exp(-trap*5). The trapped trajectories trace the unit circle's ghost inside the fractal.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>The unit-circle trap.</strong>
+<p>An orbit trap is a geometric set — here the unit circle |z| = 1 — that measures how close each orbit comes before escaping or settling. At each iteration step the shader records distance to the circle; the minimum over all steps is the trap value. Orbits that graze the circle glow brightly; orbits that never approach it remain dark.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>glow = exp(−trapDist·5) measures how closely the orbit approached the unit circle (1 at the circle, 0 far away). Lightness L = 0.12 + 0.62·glow and chroma C = maxChroma(L, H)·glow both scale with glow — so orbits that barely graze the circle are bright and fully saturated, while orbits that stay distant fade to near-black grey. Hue H = mod(trapAngle + t·0.04, 2π), where trapAngle is the argument of z at the moment of closest approach; this links color to the angular position on the unit circle where the orbit was "captured". The slowly advancing t·0.04 offset rotates all hues uniformly, cycling the color palette without changing the underlying fractal geometry. The combined effect projects the circle's angular structure onto the fractal — color bands follow the ghost of the unit circle even deep inside the branching boundary.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Relation to classical fractals.</strong>
+<p>Orbit traps were popularized by Clifford Pickover in the 1990s as a way to reveal hidden structure inside the Mandelbrot and Julia sets. Any shape can serve as a trap: lines, circles, crosses, spirals. The choice of trap shape dramatically changes the visual output while leaving the underlying dynamics identical — it is purely a visualization layer.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="wave-sources">
+<div class="demo-header">
+<h2>Wave Sources</h2>
+<a href={`${base}/demos/wave-sources/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/wave-sources/index.html?embedded`} title="Wave Sources" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>w = sum(k=0..6, exp(i*(dist_k*5 - t*k*0.18)) / (1 + dist_k**2)); color = domainColor(arg(w), log|w|). Seven point sources orbit at different speeds, each emitting a circular wave; the complex sum reveals interference.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Complex phasor superposition.</strong>
+<p>Each source emits a scalar wave A·exp(i·φ) where A = 1/(1+r²) is an amplitude envelope that decays with distance r from the source, and φ = r·k − ω·t is the phase. Adding the phasors as complex numbers — rather than just summing real parts — retains full phase information and allows the domain-coloring technique to show constructive and destructive interference patterns directly through hue.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Moving sources.</strong>
+<p>Each source orbits at an angular velocity proportional to its index, so after a while all seven are at different relative positions. The orbital radii are slightly varied to avoid periodic coincidences. The result is a continuously evolving interference field that never exactly repeats, similar to a quasi-random multi-slit experiment.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The complex sum w is domain-colored: hue = arg(w), the net phase direction of the superimposed field; lightness oscillates with log|w| in octave bands (L = 0.18 to 0.88 per magnitude doubling). Where sources add constructively, |w| is large and the octave rings are widely spaced — smooth gradients. Near destructive-interference nodes where |w|→0, hue swings through a full 360° and the rings compress toward infinite density; these are phase singularities. Chroma is maximized. The log-magnitude encoding makes all amplitude scales equally legible: a bright anti-node at |w|=5 and a distant field at |w|=0.2 both display the same ring width in log-space, so no region of the field is washed out by proximity to a source.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="voronoi-tiling">
+<div class="demo-header">
+<h2>Voronoi Tiling</h2>
+<a href={`${base}/demos/voronoi-tiling/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/voronoi-tiling/index.html?embedded`} title="Voronoi Tiling" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>12 seeds on two counter-rotating rings; d0 = nearest dist, d1 = 2nd nearest; H = angle of nearest seed; L = 0.28 + 0.40*(1 - exp(-6*(d1-d0))). Cells brighten from center to edge; hue marks ownership.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Voronoi diagrams.</strong>
+<p>A Voronoi diagram partitions the plane into cells, one per seed point, where each cell contains all points closer to that seed than to any other. The cell boundaries are equidistant from pairs of seeds and collectively form a planar graph. Voronoi diagrams appear in crystal growth, territorial maps, and biological tissue modeling — anywhere a "nearest neighbor" rule governs spatial organization.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Hue H = mod(bestAngle + t·0.025, 2π) is the current orbital angle of the nearest seed — each cell inherits its color from where its seed sits on the ring, and the slow t·0.025 drift rotates the whole palette as the rings turn. Lightness L = 0.28 + 0.40·(1 − exp(−edge·6)) where edge = d₁ − d₀: exactly 0 at cell boundaries (where nearest and second-nearest distances are equal), growing toward the cell interior. This gives each cell a smooth iris glow — darkest at the shared boundary, brightest at the center. Chroma is maximized throughout. When two seeds coincide (cells merge), their hues converge and the shared edge vanishes; when they separate, two distinct hue regions emerge from a single point.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Rotating rings.</strong>
+<p>The twelve seeds sit on two concentric rings rotating in opposite directions. As they turn, cells merge, split, and exchange identity in a continuous topological event. Counter-rotation maximizes the frequency of cell boundary crossings per unit time, keeping the pattern in constant flux without ever reaching a static equilibrium.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="burning-ship">
+<div class="demo-header">
+<h2>Burning Ship</h2>
+<a href={`${base}/demos/burning-ship/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/burning-ship/index.html?embedded`} title="Burning Ship" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>z = (|Re(z)| + i*|Im(z)|)**2 + c; color = oklch from smooth escape count i - log2(log2(|z|**2)/2). One extra abs() per step folds the plane into the first quadrant — breaking holomorphic symmetry and producing a flame-like fractal.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>The folding operation.</strong>
+<p>The standard Mandelbrot map is z → z² + c. The Burning Ship replaces z with |Re(z)| + i·|Im(z)| before squaring — reflecting both real and imaginary parts into the positive quadrant. This breaks the conjugate symmetry of the Mandelbrot set and introduces a directional bias, creating the distinctive flame-and-mast silhouette that gives the fractal its name.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Non-holomorphic dynamics.</strong>
+<p>Taking absolute values makes the map non-holomorphic: it is not complex-differentiable because abs() is only real-differentiable. This means the usual tools of complex analysis — Cauchy-Riemann equations, residues, conformal maps — no longer apply directly. The Burning Ship belongs instead to the world of piecewise-smooth real dynamical systems that happen to be written in complex notation.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Interior pixels receive L=0.05 with zero chroma — near-black. Exterior pixels are colored by smooth escape count iter = i − log₂(log₂(|z|²)/2). Hue H = mod(iter·0.09 + t·0.035, 2π) cycles once per ≈70 iterations — broader bands than Julia's 45, matching the Burning Ship's coarser texture. Lightness L = 0.38 + 0.35·(0.5 + 0.5·cos(iter·0.42)) oscillates independently at one cycle per ≈15 iterations. These two incommensurate frequencies (0.09 for H, 0.42 for L) drift in and out of phase — no fixed-period banding, just a slowly varying interplay that keeps the fine branching visible without the monotony of a simple gradient. The fractional correction (the nested log) removes the discrete jumps that would otherwise appear at integer iteration counts.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="turing-spots">
+<div class="demo-header">
+<h2>Turing Spots</h2>
+<a href={`${base}/demos/turing-spots/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/turing-spots/index.html?embedded`} title="Turing Spots" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>act = mean(cos(dot(d_k, p)*4.8), k=0..5); inh = mean(cos(dot(d_k, p)*1.85), k=0..3); v = act - inh*0.75; color = oklch(0.35+0.42*v, C, v*2.8). Short-range activation minus long-range inhibition yields spots.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Turing instability.</strong>
+<p>In 1952 Alan Turing showed that a homogeneous chemical system with two diffusing species — a fast-diffusing inhibitor and a slow-diffusing activator — can spontaneously develop spatial patterns. The key condition is that the inhibitor diffuses faster than the activator, so local activation can outpace inhibition at a characteristic wavelength. This mechanism is now understood to underlie skin patterns in fish, mammals, and shells.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Wave approximation.</strong>
+<p>Rather than simulating the full reaction-diffusion PDE, this shader approximates the steady-state pattern as a superposition of plane waves at the Turing wavelength (activator) minus a superposition at a longer wavelength (inhibitor). Six activator waves at spatial frequency 4.8 produce fine spots; four inhibitor waves at 1.85 suppress large-scale coherence. The ratio ≈ 2.6 sets the spot-to-spacing size.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Spots vs stripes.</strong>
+<p>The wave directions are spread across the plane to break stripe symmetry and produce an irregular spot pattern. Giving all activator waves the same direction would produce stripes; using directions that don't share a common angle yields the polka-dot morphology. Real animal markings switch between stripes and spots via parameter changes near the Turing bifurcation point.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The net activation v = act/6 − inh/4·0.75 ranges roughly from −1 (full inhibition) to +1 (full activation). Hue H = mod(v·2.8 + t·0.04, 2π): v·2.8 spans about 5.6 radians — nearly a full color revolution — across the inhibition-to-activation range, so spot centers and inter-spot gaps land at opposite ends of the color wheel. Lightness L = 0.35 + 0.42·clamp(v·0.7 + 0.5, 0, 1) ranges from 0.35 (inhibited background) to 0.77 (activated center). The combined effect: spot cores are bright and at one hue; the surrounding inhibited field is darker at a contrasting hue; the transition zone blends continuously between them, tracing the shape of the activator gradient with smooth color. Chroma is maximized throughout, fully saturating both the spot and gap colors.</p>
+</div>
+
+</details>
+</div>
+</section>
+
+<section class="demo-section" id="weierstrass-lattice">
+<div class="demo-header">
+<h2>Weierstrass Lattice</h2>
+<a href={`${base}/demos/weierstrass-lattice/index.html`} target="_blank" rel="noopener">open full size ↗</a>
+</div>
+<div class="demo-embed">
+<iframe src={`${base}/demos/weierstrass-lattice/index.html?embedded`} title="Weierstrass Lattice" scrolling="no" allow="autoplay"></iframe>
+</div>
+<div class="prose">
+<p>wp(z) = sum(m,n in [-2,2], 1/(z - 2m - 2ni)**2); lattice slowly shears; color = domainColor(arg(wp), log|wp|). A doubly periodic meromorphic function — the same field tiles the plane infinitely in two directions.</p>
+
+<details>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>The Weierstrass elliptic function.</strong>
+<p>The Weierstrass ℘-function is the sum of 1/(z − ω)² over all lattice points ω = 2mω₁ + 2nω₂. It is doubly periodic: ℘(z + 2ω₁) = ℘(z + 2ω₂) = ℘(z). This makes it the canonical building block of elliptic functions — just as sin and cos build all periodic functions of one real variable, ℘ and its derivative generate all elliptic functions on a given lattice.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The function value ℘(z) is domain-colored: hue = arg(℘(z)) and lightness cycles with log|℘(z)| in octave bands. Every lattice point ω is a double pole, so hue winds twice around each pole (two full color cycles per orbit) — the domain coloring there shows a tightly compressed double-rainbow spiral. Magnitude |℘| grows as 1/r² near each pole, making the octave bands compress rapidly inward: each factor-of-2 in magnitude maps to one light–dark cycle, and those cycles become infinitely dense at the pole. Far from poles, |℘| is bounded and the bands are gentle. Because ℘ is doubly periodic, this exact double-winding spiral pattern tiles the plane with the period of the lattice, appearing identically at every lattice point — the tiling structure is visible as the repeating color motif.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Lattice shear animation.</strong>
+<p>The animation slowly skews the second basis vector by adding a time-dependent shear component. This deforms the rectangular lattice toward a parallelogram — a continuous path through the moduli space of elliptic curves. Each frame is still a valid Weierstrass ℘-function, just with a different lattice shape. At certain shear values the lattice approaches square or hexagonal symmetry, producing higher-symmetry color patterns.</p>
+</div>
+
+</details>
+</div>
+</section>

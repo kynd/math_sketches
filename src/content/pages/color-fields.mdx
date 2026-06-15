@@ -14,11 +14,21 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/blaschke-product/index.html?embedded`} title="Blaschke Product" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>Six zeros orbit inside the unit disk in two counter-rotating groups. Hue encodes the argument of their Blaschke product; brightness marks log-spaced magnitude bands — each ring a doubling. A domain coloring of an analytic function that maps the disk to itself.</p>
+<p>Six zeros orbit inside the unit disk in two counter-rotating groups. Each factor is bF(z, a) = (z - a) / (1 - conj(a)*z) — a disk automorphism. Hue encodes arg(f(z)); brightness marks log-spaced magnitude bands, one ring per doubling.</p>
+
 <details>
-<summary>Read more</summary>
-<p>A Blaschke product is an analytic function on the unit disk built from factors of the form (z − a)/(1 − ā·z), each a Möbius automorphism of the disk sending a to zero. Multiplying six such factors gives a degree-6 rational function whose zeros trace the six orbital positions.</p>
-<p>Domain coloring assigns a color to every point based on the function's value there. Hue encodes the argument (the angle of the output as a complex number); brightness comes from log-spaced magnitude bands that make zeros and poles visually distinct. The log spacing creates the concentric rings — each ring represents a doubling of the magnitude, so the pattern compresses self-similarly near zeros and poles.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>The map.</strong>
+<p>A Blaschke product is an analytic function on the unit disk built from factors of the form (z − a)/(1 − ā·z). Each factor is a Möbius automorphism of the disk — it maps the disk to itself, sends the point a to zero, and keeps the boundary circle fixed. Multiplying six such factors gives a degree-6 rational function whose zeros follow the six orbital positions.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Domain coloring.</strong>
+<p>Hue = arg(f(z)) — one full color revolution per winding around a zero or pole. Lightness follows log₂|f| through L = 0.18 + 0.70·cos(log₂|f|·π), cycling from 0.18 to 0.88 with each doubling of the magnitude; the rings look perceptually uniform because equal log-ratios produce equal perceptual steps. Chroma is the maximum gamut-safe value for each (L, hue) pair. Near the six zeros, hue spins through 360° for every orbit; the six poles outside the disk mirror this pattern but compressed from the other direction.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -32,11 +42,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/complex-biomorphs/index.html?embedded`} title="Complex Biomorphs" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>Iterating z → sin(z) + c six times in the complex plane. The complex sine explodes exponentially along the imaginary axis, stretching the result into vertical tendrils. The parameter c orbits slowly, warping the pattern over time.</p>
+<p>z = csin(z) + c, iterated six times in the complex plane. csin(z) = sin(x)*cosh(y) + i*cos(x)*sinh(y) — it explodes exponentially along the imaginary axis, stretching orbits into vertical tendrils. The parameter c orbits slowly, warping the attractor over time.</p>
+
 <details>
-<summary>Read more</summary>
-<p>The complex sine sin(z) for z = x + iy equals sin(x)cosh(y) + i·cos(x)sinh(y). Along the real axis it behaves like the familiar real sine; along the imaginary axis, it grows exponentially via cosh and sinh. Iterating z → sin(z) + c causes points near the imaginary axis to explode outward, while points near the real axis cycle near a finite attractor — the boundary between these behaviors creates the elongated, tendril-like forms that Michael Barnsley called "biomorphs" for their resemblance to microscopic organisms.</p>
-<p>Coloring is applied after six iterations: the final complex value z is domain-colored by its argument and log-magnitude. The slowly orbiting c parameter moves the attractor, continuously reshaping which regions escape and which converge.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Complex sine.</strong>
+<p>The complex sine csin(z) for z = x + iy equals sin(x)*cosh(y) + i*cos(x)*sinh(y). Along the real axis it is the familiar real sine; along the imaginary axis, it grows exponentially through cosh and sinh. This asymmetry is what creates the tendrils: iterating z = csin(z) + c causes points near the imaginary axis to explode outward, while points near the real axis stay bounded near an attractor.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Biomorphs.</strong>
+<p>The boundary between escaping and bounded orbits creates forms that Michael Barnsley nicknamed "biomorphs" for their resemblance to microscopic organisms. Rather than running to convergence, the iteration stops after six steps and the partial result is domain-colored.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Hue = arg(z) after six iterations — the angle of the orbit's final position in the complex plane. Lightness oscillates with log|z| in octave bands (L = 0.18 to 0.88 per magnitude doubling), so escaped orbits with large |z| show dense rings while bounded orbits near the attractor show widely spaced bands. Unlike Mandelbrot-style fractals, there is no separate black interior: the entire plane — including the biomorph body — receives the same domain-coloring treatment, so the interior shows the attractor's own magnitude structure rather than a flat fill.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -50,11 +75,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/newton-fractal/index.html?embedded`} title="Newton Fractal" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>Five Newton's-method steps toward the roots of z⁵ = 1. Each point is colored by which of the five roots attracts it. At the boundaries between basins, convergence slows and the fractal structure emerges.</p>
+<p>Newton's method applied to z**5 = 1: z -= (z**5 - 1) / (5 * z**4). On load the iteration depth steps from 1 to 32, one step every 500 ms — watch the blurry basin boundaries sharpen into the fractal as convergence deepens.</p>
+
 <details>
-<summary>Read more</summary>
-<p>Newton's method applied to f(z) = z⁵ − 1 in the complex plane: from any starting point z, repeatedly apply z ← z − f(z)/f′(z) = z − (z⁵−1)/(5z⁴). The five roots of unity are equally spaced on the unit circle, each with a basin of attraction — the set of starting points that converge toward it.</p>
-<p>The basins are separated by a fractal boundary, a Julia set. A remarkable theorem (Fatou, 1919) shows that wherever two basin boundaries meet, the third basin is also present nearby — the boundaries are never bipartite. Lightness encodes convergence speed: brighter means the iterate reached its root in fewer steps. Far from any root, convergence is slow, and the rich boundary detail emerges from the competition between the five attractors.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Newton's method in the complex plane.</strong>
+<p>Applying z -= (z**5 - 1) / (5 * z**4) to a starting point z finds the nearest root of z**5 = 1. The five roots of unity sit at equal angles on the unit circle. Each has a basin of attraction — the set of starting points that converge to it.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>After the iteration, the shader finds the nearest of the five roots and measures the Euclidean distance minD to it. Hue is the angle of that root — exactly 0, 2π/5, 4π/5, 6π/5, or 8π/5 — so the five basins each occupy one of five equally-spaced hues. Lightness is L = 0.20 + 0.65·exp(−minD·6): when the orbit lands precisely on a root (minD→0), L→0.85 (bright); it decays exponentially as the orbit falls short of full convergence, making confident convergence bright and ambiguous boundary points dark. There is no separate interior or exterior coloring — every point is colored by which root it came closest to, and how close.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Iteration reveal.</strong>
+<p>The demo starts at one Newton step and adds one more every 500 ms up to 32. At one step the basins are smooth and almost circular. Each additional step folds the boundary more finely, until by 32 steps the self-similar fractal structure is fully resolved. A theorem due to Fatou (1919) states that wherever two basin boundaries meet, the third basin is also present nearby — so the boundary is never bipartite and the folding repeats at every scale.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -68,11 +108,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/lp-metric/index.html?embedded`} title="Lp Metric" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>The "unit circle" under an Lᵖ norm is a diamond at p=1, a circle at p=2, and a square at p→∞. Here p varies across space and time, creating a living metric field where the geometry is different at every point.</p>
+<p>dist = (|x|**p + |y|**p)**(1/p). The unit ball is a diamond at p=1, a circle at p=2, a square as p->inf. Here p = 2 + 1.4*sin(x*1.3 + t)*sin(y*1.1 + t) — different geometry at every point, breathing over time.</p>
+
 <details>
-<summary>Read more</summary>
-<p>The Lᵖ norm of a 2D vector (x, y) is (|x|ᵖ + |y|ᵖ)^(1/p). At p = 1 this is the taxicab distance, giving a diamond-shaped unit ball; at p = 2 it is the familiar Euclidean distance; as p → ∞ it becomes the Chebyshev distance, giving a square. The parameter p interpolates continuously and smoothly between these geometries — the superellipse (Lamé curve) is the unit ball for a given p.</p>
-<p>Here p is not constant but varies as a function of both position and time: p = 2 + 1.4·sin(1.3x + 0.22t)·sin(1.1y + 0.17t). This creates a spatially-varying metric — the notion of "distance" differs at every point — and the isocontours of that distance are colored by the full-gamut L*C*h° hue of the direction, revealing the deformation of the metric field as it breathes.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Lp norm.</strong>
+<p>The Lp norm of a 2D vector (x, y) is (|x|**p + |y|**p)**(1/p). At p = 1 this is taxicab distance, giving a diamond unit ball; at p = 2, Euclidean distance; as p → ∞, Chebyshev distance, giving a square. The parameter p continuously interpolates between these geometries — the unit ball at a given p is the superellipse (Lamé curve) with exponent p.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Spatially-varying metric.</strong>
+<p>Here p is not constant but varies as p = 2 + 1.4·sin(1.3x + 0.22t)·sin(1.1y + 0.17t), creating a field where the geometry is different at every point.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Hue = atan(y, x) — the compass direction of the point in the plane — so north, east, south, and west each get a different hue, and the color encodes orientation rather than distance. Lightness oscillates with the Lp distance as L = 0.15 + 0.72·cos(dp·4.5·π), cycling from 0.15 to 0.87 with each half-period. This makes the iso-distance shells (the Lp unit balls at multiples of the half-period) appear as alternating bright and dark bands. Near the origin dp=0, so the center is bright; each successive shell corresponds to one more oscillation. Because p varies continuously across the field, the shells warp and breathe — the same iso-distance contour takes a different shape at every spatial position.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -86,11 +141,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/sevenfold-interference/index.html?embedded`} title="Sevenfold Interference" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>Seven plane waves at equal angular spacing. The sum has perfect sevenfold symmetry locally — but never repeats globally. Sevenfold rotational symmetry is forbidden in periodic crystals, making this a quasiperiodic pattern.</p>
+<p>sum(cos(dot(dir(2*pi*k/7), uv)*5 + k*0.7 + t*0.25) for k in 0..6) / 7. Seven plane waves at equal angular spacing — organized but never repeating. Sevenfold rotational symmetry is forbidden in periodic crystals, so the pattern is quasiperiodic.</p>
+
 <details>
-<summary>Read more</summary>
-<p>The pattern is Σ cos(5(x·cos(2πk/7) + y·sin(2πk/7)) + k·0.7 + 0.25t) for k = 0…6. Each term is a cosine wave traveling in one of seven equally-spaced directions; the interference sum inherits their symmetry.</p>
-<p>The crystallographic restriction theorem states that a periodic tiling of the plane can only have 2-, 3-, 4-, or 6-fold rotational symmetry — five- and seven-fold are forbidden. The sum here is organized but cannot tile the plane with a repeating unit cell. It is quasiperiodic: locally patterned, globally non-repeating — the same property that makes Penrose tilings and quasicrystals possible. The slow phase drift (t·0.25) uniformly advances all seven waves together, translating the pattern without distorting it.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Interference sum.</strong>
+<p>Seven cosine waves, each traveling in direction dir(2*pi*k/7) = (cos(2*pi*k/7), sin(2*pi*k/7)) for k = 0…6. All share the same wavelength; only direction and a per-wave phase offset differ. The sum inherits the sevenfold symmetry of its wave directions: rotating by 2*pi/7 permutes the waves and leaves the total unchanged.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Quasiperiodicity.</strong>
+<p>The crystallographic restriction theorem states that a periodic tiling of the plane can only have 2-, 3-, 4-, or 6-fold rotational symmetry — five- and sevenfold are forbidden. The sum here is organized but cannot tile with a repeating unit cell: it is quasiperiodic, locally patterned but globally non-repeating, the same property that makes Penrose tilings and quasicrystals possible.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The interference sum I ∈ [−1, 1] maps to hue as H = I·π + π, sweeping the full color wheel as intensity varies: destructive nodes (I=−1) land at H=0 (red), zero crossings (I=0) at H=π (teal), and constructive peaks (I=+1) at H=2π≡0 (red again). The hue arc runs red→teal→red across the intensity range. Lightness L = 0.25 + 0.55·(0.5 + 0.5·I) scales from 0.25 (dark at the minimum) to 0.80 (bright at the peak). Nodes are therefore dark red and peaks are bright red, with teal rings at the zero crossings in between — the sevenfold nodal web appears as a dark-warm lattice embedded in a brighter, cooler field.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -104,11 +174,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/chladni-figures/index.html?embedded`} title="Chladni Figures" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>The standing wave patterns that form when sand settles on a vibrating plate. Two square-plate eigenfunctions are combined as a complex pair and domain-colored — the zeros sweep through a family of nodal structures as the phase rotates.</p>
+<p>re = cos(phi) * (sin(3*pi*x)*sin(5*pi*y) - sin(5*pi*x)*sin(3*pi*y)). Two square-plate eigenfunctions combined as a complex pair and domain-colored. As phi rotates, the nodal lines — where sand collects on a real vibrating plate — sweep through a continuous family of shapes.</p>
+
 <details>
-<summary>Read more</summary>
-<p>Ernst Chladni (1756–1827) scattered sand on metal plates, bowed them at the edge with a violin bow, and watched the sand collect at nodal lines — points of zero displacement where the plate doesn't move. The patterns that emerged are now called Chladni figures. The eigenfunctions of the square plate are sin(mπx)·sin(nπy) for integer pairs (m, n).</p>
-<p>Here two eigenfunction pairs — (3,5)−(5,3) and (4,7)−(7,4) — are combined as the real and imaginary parts of a complex function, then domain-colored. As the phase angle φ(t) rotates over time, the combination sweeps through a continuous family of nodal patterns: the bright regions represent high amplitude, the dark boundaries the nodal lines themselves. The color encodes the complex argument at each point, revealing the phase relationship between the two vibrational modes.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Plate eigenfunctions.</strong>
+<p>Ernst Chladni (1756–1827) scattered sand on metal plates, bowed them with a violin bow, and watched the sand settle at nodal lines — points of zero displacement. The eigenfunctions of the square plate Laplacian are sin(m*pi*x)*sin(n*pi*y). Two such pairs — (3,5)−(5,3) and (4,7)−(7,4) — are combined as the real and imaginary parts of a complex value.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Phase rotation.</strong>
+<p>As the phase angle φ = t·0.07 rotates, the linear combination sweeps through a continuous family of nodal patterns, morphing from one Chladni figure to the next.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The two eigenmode pairs produce real and imaginary parts re = cos(φ)·(mode₃₅) and im = sin(φ)·(mode₄₇). This complex value (re, im) is domain-colored: hue = arg(re + i·im), which rotates by φ uniformly across the whole image as time advances — all hues shift in lockstep. Lightness oscillates with log|re + i·im| in octave bands. The magnitude is large where both modes are strong and small near the nodal lines — points where the eigenfunction changes sign. At nodal intersections where both modes simultaneously vanish, |z|→0 and the octave rings compress toward infinite density, appearing as sharp rainbow-edged cusps. The double-winding structure at these cusps shows that two independent zero crossings coincide.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -122,11 +207,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/log-spiral-field/index.html?embedded`} title="Log-Spiral Field" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>Complex log w = ln(z) maps circles to horizontal lines and radial rays to verticals. Applying sin and cos to w at slightly different frequencies then curls the plane into log-spaced spiral bands. The winding ratio drifts slowly over time.</p>
+<p>w = log(z) = (log(r), atan2(y, x)). Circles become horizontal lines; radial rays become verticals. re = sin(w.x*a + w.y*b + t), im = cos(w.x*b - w.y*a + t) — applying trig to the unwrapped plane curls it back into log-spaced spirals. The ratio a/b sets the winding and drifts over time.</p>
+
 <details>
-<summary>Read more</summary>
-<p>The complex logarithm ln(z) = ln|z| + i·arg(z) "unwraps" the punctured complex plane: concentric circles of radius r become horizontal lines at height ln(r); radial rays at angle θ become vertical lines at x = θ. This is a conformal map — it preserves angles locally — and is the inverse of the complex exponential.</p>
-<p>Evaluating sin(a·ln|z| + b·arg(z) + t·0.2) and cos(b·ln|z| − a·arg(z) + t·0.15) with slowly drifting coefficients a and b, then domain-coloring the result, maps the logarithmic coordinate grid back into spiral bands. The winding ratio a/b controls how tightly the spirals twist; as it shifts, the spirals breathe between tightly wound and open configurations. Near the origin, where the logarithm diverges, the spirals compress to infinite density.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Complex logarithm.</strong>
+<p>The complex logarithm log(z) = log(|z|) + i*atan2(y, x) unwraps the punctured plane: concentric circles at radius r become horizontal lines at height log(r); radial rays at angle theta become vertical lines. This is a conformal map — it preserves angles locally — and is the inverse of the complex exponential.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Log spirals.</strong>
+<p>Evaluating sin(a·log(r) + b·θ + t·0.2) and cos(b·log(r) − a·θ + t·0.15) with slowly drifting coefficients a and b, then domain-coloring the complex pair, maps the logarithmic coordinate grid back into spiral bands. The ratio a/b controls the winding; as it shifts, spirals breathe between tightly wound and open. Near the origin the logarithm diverges and the spirals compress to infinite density.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Hue = arg(re + i·im), the instantaneous phase of the complex spiral wave. Equal-hue contours are the loci where the phase is constant — logarithmic spirals whose pitch is determined by the coefficients a and b. Lightness oscillates with log|(re, im)| in octave bands. Each component is a trig function with amplitude near 1, but because the two arguments (a·log(r) + b·θ) and (b·log(r) − a·θ) differ, the magnitude |(re, im)| = √(sin²(A) + cos²(B)) varies between 0 and √2. Where the two components cancel — forming a destructive dark ring — |z|→0 and the bands compress. The advancing time phases shift both components at slightly different rates, making the spirals appear to rotate and breathe.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -140,11 +240,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/lyapunov-landscape/index.html?embedded`} title="Lyapunov Landscape" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>Each pixel encodes whether a logistic map driven by two alternating growth rates is chaotic or stable. Warm colors mark positive Lyapunov exponents (chaos); cool marks negative (stability). A map of chaos itself.</p>
+<p>x = r * x * (1 - x), alternating r between r_x and r_y by sequence AABAB. lambda = mean(log(|r*(1 - 2*x)|)). Warm = chaos (lambda > 0). Cool = stability (lambda &lt; 0). A static map — a picture of whether each (r_x, r_y) pair leads to chaos.</p>
+
 <details>
-<summary>Read more</summary>
-<p>The logistic map xₙ₊₁ = r·xₙ·(1−xₙ) transitions from stable fixed points through period doublings into chaos as the growth rate r increases past ≈3.57. The Lyapunov exponent λ = (1/N)·Σ ln|r·(1−2xₙ)| measures sensitivity to initial conditions: λ &lt; 0 means nearby orbits contract (stability); λ &gt; 0 means they diverge exponentially (chaos).</p>
-<p>The Lyapunov fractal (Markus and Hess, 1991) drives the map using two alternating rates rₓ and rᵧ, selecting between them by a fixed symbol sequence — here AABAB. Each pixel (rₓ, rᵧ) encodes a different system; computing λ by running the map for 30 steps reveals a landscape of chaotic and stable domains. The boundary between them has fractal structure: a chaotic map of chaos itself. The image is static — time doesn't enter the computation — so the rendered image never changes.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Lyapunov exponent.</strong>
+<p>The logistic map x = r * x * (1 - x) transitions from stable fixed points through period doublings into chaos as r increases past ≈3.57. The Lyapunov exponent lambda = (1/N) * sum(log(|r * (1 - 2*x)|)) measures sensitivity to initial conditions: lambda &lt; 0 means nearby orbits contract (stability); lambda &gt; 0 means they diverge exponentially (chaos).</p>
+</div>
+
+<div class="shape-desc">
+<strong>Lyapunov fractal.</strong>
+<p>The Lyapunov fractal (Markus and Hess, 1991) drives the map by alternating between two growth rates r_x and r_y using a symbol sequence — here AABAB. Each pixel (r_x, r_y) represents a different system; computing lambda by running the map for 30 steps reveals the landscape of chaotic and stable domains. The boundary where lambda = 0 traces intricate self-referential curves. This is a static computation — the image has no time dimension.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The exponent λ is normalized to norm = clamp(λ/2, −1, 1). Positive norm (chaos) maps to warm hues — H = mix(0.1, 0.6, norm) rad, sweeping from orange-red toward yellow-green as chaos intensifies. Negative norm (stability) maps to cool hues — H = mix(3.8, 4.5, −norm) rad, sweeping from indigo toward violet-blue as stability deepens. Lightness L = 0.20 + 0.50·(0.5 + 0.5·norm) scales from 0.20 (dark, at maximum stability) to 0.70 (bright, at maximum chaos). Chroma is maximized throughout. The double encoding — warm and bright for chaos, cool and dark for stable — makes the fractal boundary where λ=0 a sharp perceptual discontinuity even in peripheral vision.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -158,11 +273,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/jacobi-torus/index.html?embedded`} title="Jacobi Torus" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>sin(x + α·sin y)·cos(y + β·cos x) approximates a doubly-periodic elliptic function on a torus. As α and β drift, the pattern deforms between geometrically distinct torus configurations.</p>
+<p>re = sin(x + alpha*sin(y)) * cos(y + beta*cos(x)), im = cos(x + beta*cos(y)) * sin(y + alpha*sin(x)). Approximates a doubly-periodic elliptic function on a torus. As alpha and beta drift, the period lattice deforms.</p>
+
 <details>
-<summary>Read more</summary>
-<p>The Jacobi elliptic functions sn, cn, and dn are the doubly-periodic analogs of sin and cos. While sin has a single period 2π along the real axis, sn has two independent periods in the complex plane — one real, one imaginary — making it periodic on a torus rather than a circle.</p>
-<p>The approximation here, sin(x + α·sin y)·cos(y + β·cos x), uses nested trig to mimic this double periodicity. It reproduces the visual character of elliptic functions when α and β are chosen near the right range, without requiring the full elliptic integral machinery. The result and imaginary part are domain-colored, revealing the pair of complex period vectors as a flowing doubly-periodic color pattern. As α and β drift slowly over time, they trace a path through the moduli space of tori — each position corresponds to a different conformal equivalence class of torus geometry.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Elliptic functions.</strong>
+<p>The Jacobi elliptic functions sn and cn generalize sin and cos to doubly-periodic functions on a torus. While sin(x) has a single period 2*pi, sn(z) has two independent periods in the complex plane — one real, one imaginary — making it periodic on a torus rather than a circle. The nested trig formula here approximates this double periodicity without the full elliptic integral machinery.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Moduli space.</strong>
+<p>As alpha and beta drift slowly over time, they trace a path through the moduli space of tori — each position corresponds to a different conformal equivalence class of torus geometry, deforming the period lattice and the weave of the color field along with it.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>The complex pair (re, im) is domain-colored: hue = arg(re + i·im) completes one full revolution each time the vector rotates around the origin. Because the formula is doubly-periodic, each fundamental domain of the torus contains exactly one full color cycle in each lattice direction, tiling the plane with a repeating rainbow weave. Lightness oscillates with log|(re, im)| in octave bands. The pair is bounded (both components are products of trig functions with |re|, |im| ≤ 1), so the magnitude stays in [0, √2] — gentle bands with no extreme compression. The dark curves crossing each cell are the loci where re and im simultaneously approach zero, the nearest analog to zeros in a function with no actual poles.</p>
+</div>
+
 </details>
 </div>
 </section>
@@ -176,11 +306,26 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <iframe src={`${base}/demos/fresnel-rings/index.html?embedded`} title="Fresnel Rings" scrolling="no" allow="autoplay"></iframe>
 </div>
 <div class="prose">
-<p>The phase pattern of a wavefront radiating from a point: phase advances as πkr². Rings tighten quadratically with distance. Angular modulation breaks the circular symmetry, making the wavefront breathe and spiral.</p>
+<p>phi = pi * r**2 * k + 1.5*sin(atan2(y,x)*3 + t*0.2). Phase of a spherical wavefront: exp(i * pi * k * r**2). Rings tighten quadratically — each Fresnel zone contains the same solid angle. Angular modulation breaks the symmetry, making the wavefront breathe and spiral.</p>
+
 <details>
-<summary>Read more</summary>
-<p>A spherical wave radiating from a point source has phase e^(ikr²) in the paraxial (small-angle) approximation, where r is the radial distance and k is the wave number. The phase advances quadratically, so rings of equal phase tighten as you move outward — this is the Fresnel zone structure. Zone plates exploit this: alternately blocking even and odd Fresnel zones focuses light without any lens, purely through interference.</p>
-<p>Here the angular modulation 1.5·sin(3·arg(z) + 0.2t) breaks the circular symmetry, making the wavefront azimuthally non-uniform — like a wave from a source with threefold angular variation. The hue follows the instantaneous phase H = mod(φ, 2π); lightness is modulated by a secondary phase cos(φ·√2) with an irrational frequency, so no two rings are exactly alike. The slowly advancing t creates the appearance of outward propagation.</p>
+<summary>Function index</summary>
+
+<div class="shape-desc">
+<strong>Fresnel phase.</strong>
+<p>A spherical wave from a point source has phase exp(i * pi * k * r**2) in the paraxial approximation. The phase advances quadratically, so rings of equal phase tighten as you move outward — this is the Fresnel zone structure. Zone plates exploit this: alternately blocking even and odd Fresnel zones focuses light without any lens, purely through interference.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Angular modulation.</strong>
+<p>The term 1.5·sin(3·atan2(y,x) + 0.2t) breaks the circular symmetry, giving the wavefront threefold azimuthal variation that makes the rings appear to spiral gently rather than sit concentrically.</p>
+</div>
+
+<div class="shape-desc">
+<strong>Color mapping.</strong>
+<p>Hue = mod(φ, 2π) tracks the total phase directly — one full color cycle per 2π advance. Outward from the center, φ grows as π·k·r² (the Fresnel quadratic), so hue rings tighten as you move out, completing ever more quickly. Lightness L = 0.30 + 0.50·(0.5 + 0.5·cos(φ·√2)) oscillates at √2 times the hue frequency — an irrational ratio — so hue and lightness are never in sync, making each ring unique in brightness even when the hue repeats. The angular term adds a gentle three-lobed warp: the rings are not concentric circles but slightly twisted spirals whose phase leads or lags by up to 1.5 radians depending on the azimuth.</p>
+</div>
+
 </details>
 </div>
 </section>

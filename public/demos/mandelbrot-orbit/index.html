@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandelbrot Orbit</title>
+  <script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js" } }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .canvas-wrap { position: relative; width: 1280px; height: 1280px; flex-shrink: 0; }
+    #canvas { display: block; width: 1280px; height: 1280px; }
+    #overlay { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+    #controls { position: absolute; top: 28px; right: 32px; display: flex; align-items: center; gap: 10px; pointer-events: all; }
+    .pill { height: 48px; border-radius: 24px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); cursor: pointer; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.30); transition: all 0.15s; }
+    .pill.active { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.38); color: rgba(255,255,255,0.90); }
+    .pill:hover:not(.active) { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.55); }
+    #aa-btn { padding: 0 14px; display: flex; align-items: center; justify-content: center; }
+    #reset-btn, #rec-btn, #play-btn { width: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    #rec-btn.recording { background: rgba(220,50,50,0.25); border-color: rgba(220,50,50,0.6); color: rgba(220,80,80,1); }
+    #play-btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.26); color: #fff; }
+    #play-btn:hover { background: rgba(255,255,255,0.26); }
+    #bottom-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 80px 56px 40px; background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 100%); pointer-events: none; }
+    #info-name { font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.92); letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+  </style>
+</head>
+<body>
+  <div class="canvas-wrap">
+    <canvas id="canvas" width="1280" height="1280"></canvas>
+    <div id="overlay">
+      <div id="controls">
+        <button id="reset-btn" class="pill" aria-label="Reset">
+          <svg viewBox="0 0 12 12" fill="currentColor" width="12" height="12"><rect x="0" y="0" width="2" height="12"/><polygon points="11,0 3,6 11,12"/></svg>
+        </button>
+        <button id="rec-btn" class="pill" aria-label="Export video">
+          <svg viewBox="0 0 14 12" fill="currentColor" width="14" height="12"><rect x="0" y="1" width="9" height="10" rx="1"/><polygon points="10,3 14,1 14,11 10,9"/></svg>
+        </button>
+        <button id="aa-btn" class="pill active" aria-label="Antialiasing on">Antialias</button>
+        <button id="play-btn" class="pill" aria-label="Pause"></button>
+      </div>
+      <div id="bottom-info"><div id="info-name">Mandelbrot Orbit</div></div>
+    </div>
+  </div>
+  <script>
+    if (new URLSearchParams(location.search).has('embedded')) {
+      const canvas = document.getElementById('canvas');
+      const wrap   = canvas.closest('.canvas-wrap');
+      canvas.width = 960; canvas.height = 960;
+      canvas.style.width = '960px'; canvas.style.height = '960px';
+      wrap.style.width   = '960px'; wrap.style.height   = '960px';
+    }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
