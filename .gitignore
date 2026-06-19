@@ -18,3 +18,7 @@ Thumbs.db
 # Env
 .env
 .env.*
+
+# Claude
+CLAUDE.md
+documentation.md
